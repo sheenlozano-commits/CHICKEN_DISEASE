@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chicken Disease Expert System</title>
+    <link rel="stylesheet" href="css/index.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto+Slab:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-analytics-compat.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-kiwi-bird"></i> Chicken Disease Expert System</h1>
+            <p class="subtitle">Identify common chicken diseases by symptoms and get expert advice</p>
+            <div class="firebase-status" id="firebase-status">
+                <i class="fas fa-circle" style="color: #ff6b6b;"></i> Connecting to database...
+            </div>
+        </header>
+
+        <main>
+            <section class="intro-section">
+                <div class="intro-card">
+                    <h2>How it Works</h2>
+                    <p>Select the symptoms your chicken is displaying from the list below. Our expert system will analyze the symptoms and identify the most likely disease, then provide you with advice and treatment recommendations.</p>
+                    <div class="warning-box">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p><strong>Important:</strong> This system provides guidance only. Always consult a veterinarian for accurate diagnosis and treatment.</p>
+                    </div>
+                </div>
+            </section>
+
+            <div class="content-wrapper">
+                <section class="symptoms-section">
+                    <h2><i class="fas fa-clipboard-list"></i> Select Symptoms</h2>
+                    <p class="section-description">Check all symptoms that apply to your chicken:</p>
+                    
+                    <div class="symptoms-container">
+                        <div class="symptoms-column">
+                            <h3>Respiratory Symptoms</h3>
+                            <div id="respiratory-symptoms" class="symptoms-list">
+                                <!-- Symptoms will be populated by JavaScript -->
+                            </div>
+                        </div>
+                        
+                        <div class="symptoms-column">
+                            <h3>Digestive Symptoms</h3>
+                            <div id="digestive-symptoms" class="symptoms-list">
+                                <!-- Symptoms will be populated by JavaScript -->
+                            </div>
+                        </div>
+                        
+                        <div class="symptoms-column">
+                            <h3>General Symptoms</h3>
+                            <div id="general-symptoms" class="symptoms-list">
+                                <!-- Symptoms will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="symptoms-controls">
+                        <button id="analyze-btn" class="btn-primary">
+                            <i class="fas fa-search"></i> Analyze Symptoms
+                        </button>
+                        <button id="reset-btn" class="btn-secondary">
+                            <i class="fas fa-redo"></i> Reset Selection
+                        </button>
+                        <div class="selected-count">
+                            Selected: <span id="selected-count">0</span> symptoms
+                        </div>
+                    </div>
+                </section>
+
+                <section class="results-section">
+                    <h2><i class="fas fa-diagnoses"></i> Diagnosis Results</h2>
+                    
+                    <div class="results-container">
+                        <div class="no-result" id="no-result">
+                            <i class="fas fa-feather-alt"></i>
+                            <h3>No Diagnosis Yet</h3>
+                            <p>Select symptoms from the list and click "Analyze Symptoms" to get a diagnosis.</p>
+                        </div>
+                        
+                        <div class="diagnosis-result" id="diagnosis-result" style="display: none;">
+                            <div class="disease-header">
+                                <h3 id="disease-name">Disease Name</h3>
+                                <div class="confidence-badge" id="confidence-badge">
+                                    <span id="confidence-value">0%</span> Confidence
+                                </div>
+                            </div>
+                            
+                            <div class="disease-info">
+                                <div class="info-box">
+                                    <h4><i class="fas fa-info-circle"></i> About This Disease</h4>
+                                    <p id="disease-description">Description will appear here.</p>
+                                </div>
+                                
+                                <div class="symptoms-matched">
+                                    <h4><i class="fas fa-check-circle"></i> Matched Symptoms</h4>
+                                    <ul id="matched-symptoms-list">
+                                        <!-- Matched symptoms will appear here -->
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <div class="advice-section">
+                                <h4><i class="fas fa-hand-holding-medical"></i> Expert Advice & Treatment</h4>
+                                <div class="advice-content">
+                                    <div class="advice-column">
+                                        <h5><i class="fas fa-capsules"></i> Treatment</h5>
+                                        <p id="treatment-advice">Treatment advice will appear here.</p>
+                                    </div>
+                                    <div class="advice-column">
+                                        <h5><i class="fas fa-shield-alt"></i> Prevention</h5>
+                                        <p id="prevention-advice">Prevention advice will appear here.</p>
+                                    </div>
+                                    <div class="advice-column">
+                                        <h5><i class="fas fa-user-md"></i> When to Call a Vet</h5>
+                                        <p id="vet-advice">Veterinary advice will appear here.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="additional-notes">
+                                <h4><i class="fas fa-sticky-note"></i> Additional Notes</h4>
+                                <p id="additional-notes">Additional notes will appear here.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="no-match" id="no-match" style="display: none;">
+                            <i class="fas fa-question-circle"></i>
+                            <h3>No Clear Diagnosis</h3>
+                            <p>Our system couldn't match the selected symptoms to a specific disease with sufficient confidence.</p>
+                            <p>Try selecting more symptoms or consult a veterinarian for a proper diagnosis.</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <section class="diseases-section">
+                <h2><i class="fas fa-book-medical"></i> Common Chicken Diseases Reference</h2>
+                <div class="diseases-container" id="diseases-container">
+                    <!-- Diseases will be populated by JavaScript -->
+                </div>
+            </section>
+            
+            <!-- Admin Statistics Panel (Optional) -->
+            <section class="admin-section" id="admin-section" style="display: none;">
+                <h2><i class="fas fa-chart-bar"></i> System Statistics</h2>
+                <div class="stats-container" id="stats-container">
+                    <div class="stat-card">
+                        <h3>Total Diagnoses</h3>
+                        <p class="stat-number" id="total-diagnoses">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Most Common Disease</h3>
+                        <p class="stat-number" id="common-disease">-</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>User Satisfaction</h3>
+                        <p class="stat-number" id="user-satisfaction">0%</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Chicken Disease Expert System &copy; <span id="current-year">2023</span> | Powered by Firebase</p>
+            <p class="footer-note">This tool assists in identifying potential chicken diseases but is not a substitute for professional veterinary advice.</p>
+            <button id="admin-toggle" class="admin-btn" style="display: none;">
+                <i class="fas fa-cog"></i> Admin View
+            </button>
+        </footer>
+    </div>
+
+    <!-- Firebase Config -->
+    <script src="firebase-config.js"></script>
+    <!-- Main App -->
+    <script src="js/index.js"></script>
+</body>
+</html>
